@@ -4,13 +4,14 @@
 //  (Yeh keys public hoti hain, asli security firestore.rules se aati hai)
 // ============================================================
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
-};
+  apiKey: "AIzaSyDJiAxXw5-FvJ6krrPJAHCOKSXl_Sth5EE",
+  authDomain: "brboizeesports.firebaseapp.com",
+  projectId: "brboizeesports",
+  storageBucket: "brboizeesports.firebasestorage.app",
+  messagingSenderId: "913438312610",
+  appId: "1:913438312610:web:30bed7b3a2873c87796ffb",
+  measurementId: "G-CKY6DJNYGJ"
+  };
 
 const FIREBASE_READY = !String(firebaseConfig.apiKey).startsWith('PASTE');
 
