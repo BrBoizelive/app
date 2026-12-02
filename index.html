@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRBOIZE ESPORTS — Free Fire Tournaments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    BRBOIZE ESPORTS <span class="badge-verified">FAIR PLAY</span>
+  </div>
+  <div class="social-links">
+    <a class="social-btn" href="https://t.me/brboize" target="_blank" rel="noopener noreferrer">Telegram</a>
+    <a class="social-btn" href="https://whatsapp.com/channel/0029VbEZqH3ISTkHdk2cn90Y" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a>
+  </div>
+</header>
+
+<div class="container">
+  <div id="setupBanner" class="notice hidden">
+    Firebase config set nahi hai. <code>js/firebase-init.js</code> mein apna Firebase config paste karo.
+  </div>
+  <div id="appError" class="notice hidden"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tournaments', this)">Tournaments</button>
+    <button class="tab-btn" onclick="switchTab('myMatches', this)">My Slots & Room ID</button>
+    <button class="tab-btn" onclick="switchTab('results', this)">Results & Prize Claim</button>
+  </div>
+
+  <div id="tab-tournaments">
+    <div class="grid" id="tournamentList"></div>
+  </div>
+
+  <div id="tab-myMatches" class="hidden">
+    <h2 class="section-title">My Registered Matches</h2>
+    <p class="helper" style="margin-bottom:14px;">Yeh slots is device/browser se book hue hain. Browser data clear karne par list nahi dikhegi (admin ke paas aapka record rahega).</p>
+    <div class="grid" id="myMatchesList"></div>
+  </div>
+
+  <div id="tab-results" class="hidden">
+    <h2 class="section-title">Match Results (Auto-Expires in 24h)</h2>
+    <div class="grid" id="resultsList"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <strong>Follow BRBOIZE ESPORTS</strong>
+  <div class="social-links">
+    <a class="social-btn" href="https://t.me/brboize" target="_blank" rel="noopener noreferrer">Telegram: @brboize</a>
+    <a class="social-btn" href="https://whatsapp.com/channel/0029VbEZqH3ISTkHdk2cn90Y" target="_blank" rel="noopener noreferrer">Join WhatsApp Channel</a>
+  </div>
+</footer>
+
+<!-- MODAL: REGISTER SLOT -->
+<div class="modal-backdrop" id="registerModal">
+  <div class="modal">
+    <h2 id="regModalTitle">Book Tournament Slot</h2>
+    <div style="margin-bottom:16px;">
+      <label>Select Available Slot</label>
+      <div class="slot-matrix" id="modalSlotMatrix"></div>
+    </div>
+    <div class="form-group">
+      <label>Selected Slot Number</label>
+      <input type="number" id="regSlotNum" readonly />
+    </div>
+    <div class="form-group">
+      <label>In-Game Name (IGN) / Squad Name</label>
+      <input type="text" id="regIgn" maxlength="40" placeholder="Exact Free Fire IGN" />
+    </div>
+    <div class="form-group">
+      <label>Free Fire Player UID</label>
+      <input type="text" id="regUid" inputmode="numeric" placeholder="e.g. 2481920412" />
+    </div>
+    <div class="form-group">
+      <label>WhatsApp / Contact Number</label>
+      <input type="tel" id="regPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" />
+    </div>
+    <div class="form-group" id="paymentSection">
+      <label>UPI Payment Reference (12-Digit UTR)</label>
+      <input type="text" id="regUtr" inputmode="numeric" maxlength="12" placeholder="12-digit UTR number" />
+      <p class="helper" id="regFeeNote"></p>
+    </div>
+    <p class="helper" id="regError" style="color:var(--danger); font-weight:700;"></p>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button id="regSubmitBtn" onclick="submitRegistration()">Confirm Slot</button>
+      <button class="secondary" onclick="closeModal('registerModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PRIZE CLAIM -->
+<div class="modal-backdrop" id="claimModal">
+  <div class="modal">
+    <h2>Winner Prize Claim</h2>
+    <div class="form-group">
+      <label>Winner In-Game Name (IGN)</label>
+      <input type="text" id="claimIgn" maxlength="40" placeholder="Your exact IGN" />
+    </div>
+    <div class="form-group">
+      <label>Free Fire UID</label>
+      <input type="text" id="claimUid" inputmode="numeric" placeholder="Your FF UID" />
+    </div>
+    <div class="form-group">
+      <label>UPI ID for Payout</label>
+      <input type="text" id="claimUpi" maxlength="60" placeholder="username@okaxis / phone@paytm" />
+    </div>
+    <p class="helper" id="claimError" style="color:var(--danger); font-weight:700;"></p>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button id="claimSubmitBtn" onclick="submitPrizeClaim()">Submit Claim</button>
+      <button class="secondary" onclick="closeModal('claimModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/common.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

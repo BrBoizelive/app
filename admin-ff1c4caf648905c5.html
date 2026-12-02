@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Brboize Esports Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="brand">BRBOIZE ESPORTS <span class="badge-verified">ADMIN</span></div>
+  <div class="mode-switch hidden" id="adminHeaderTools">
+    <span id="adminEmailLabel" style="font-size:12px; font-weight:700;"></span>
+    <button class="danger" onclick="logoutAdmin()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="setupBanner" class="notice hidden">
+    Firebase config set nahi hai. <code>js/firebase-init.js</code> mein apna Firebase config paste karo.
+  </div>
+
+  <!-- LOGIN -->
+  <div id="loginView" class="hidden">
+    <div class="login-box">
+      <h2 class="section-title">Admin Login</h2>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginWithEmail()" />
+      </div>
+      <p class="helper" id="loginError" style="color:var(--danger); font-weight:700;"></p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button id="loginBtn" onclick="loginWithEmail()">Login</button>
+        <button class="secondary" onclick="loginWithGoogle()">Login with Google</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSOLE -->
+  <div id="adminView" class="hidden">
+    <div class="admin-banner">
+      <div>
+        <strong>ADMIN CONSOLE</strong>
+        <div class="helper">Firebase authenticated</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="secondary" onclick="exportBackupJSON()">Export JSON</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchAdminTab('manageTourneys', this)">Matches & Room Control</button>
+      <button class="tab-btn" onclick="switchAdminTab('verifyPayments', this)">Slots & Payments</button>
+      <button class="tab-btn" onclick="switchAdminTab('pointsCalc', this)">Points Calculator</button>
+      <button class="tab-btn" onclick="switchAdminTab('postResults', this)">Post Results</button>
+      <button class="tab-btn" onclick="switchAdminTab('prizeClaims', this)">Prize Claims</button>
+    </div>
+
+    <div id="admin-manageTourneys">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+        <h2 class="section-title" style="margin:0;">All Tournaments</h2>
+        <button onclick="openCreateModal()">+ Create New Tournament</button>
+      </div>
+      <div class="grid" id="adminTournamentList"></div>
+    </div>
+
+    <div id="admin-verifyPayments" class="hidden">
+      <h2 class="section-title">Slot & Payment Control</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tournament</th>
+              <th>Slot</th>
+              <th>IGN / Team</th>
+              <th>FF UID</th>
+              <th>Phone</th>
+              <th>UTR / Ref ID</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminRegistrationsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="admin-pointsCalc" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+        <h2 class="section-title" style="margin:0;">Battle Royale Points Calculator</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="secondary" onclick="resetDefaultPointsConfig()">Reset Standard FFCS</button>
+          <button class="secondary" onclick="loadVerifiedTeamsIntoCalc()">Import Verified Teams</button>
+          <button onclick="addCalcTeamRow()">+ Add Team Row</button>
+        </div>
+      </div>
+
+      <div class="form-group" style="max-width:420px;">
+        <label>Target Tournament for Publishing</label>
+        <select id="calcTourneySelect"></select>
+      </div>
+
+      <div class="pts-config-grid" id="pointsRulesGrid"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Team</th>
+              <th>Placement (#1–#12+)</th>
+              <th>Kills</th>
+              <th>Place Pts</th>
+              <th>Kill Pts</th>
+              <th>Total Pts</th>
+              <th>Remove</th>
+            </tr>
+          </thead>
+          <tbody id="calcTeamsBody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+        <button class="success" onclick="publishStandingsToResults()">Publish Top Standings to Results (24h)</button>
+        <button class="secondary" onclick="clearCalcRows()">Clear Table</button>
+      </div>
+    </div>
+
+    <div id="admin-postResults" class="hidden">
+      <h2 class="section-title">Publish Match Standings</h2>
+      <div class="card" style="max-width:560px;">
+        <div class="form-group">
+          <label>Select Tournament</label>
+          <select id="resultTourneySelect"></select>
+        </div>
+        <div class="form-group">
+          <label>Winner #1 (IGN & UID)</label>
+          <input type="text" id="resRank1" placeholder="e.g., BRBOIZE_FF (UID: 294810293)" />
+        </div>
+        <div class="form-group">
+          <label>Runner Up #2 (IGN & UID)</label>
+          <input type="text" id="resRank2" placeholder="e.g., PUSHPAM_FF (UID: 847291042)" />
+        </div>
+        <div class="form-group">
+          <label>Most Kills / MVP</label>
+          <input type="text" id="resMvp" placeholder="e.g., BRBOIZE_FF — 9 Kills" />
+        </div>
+        <button onclick="publishResult()">Publish Result (24h Visibility)</button>
+      </div>
+    </div>
+
+    <div id="admin-prizeClaims" class="hidden">
+      <h2 class="section-title">Winner Prize Claim Requests</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tournament</th>
+              <th>Winner IGN</th>
+              <th>FF UID</th>
+              <th>UPI ID</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminClaimsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CREATE TOURNAMENT -->
+<div class="modal-backdrop" id="createModal">
+  <div class="modal">
+    <h2>Create New Tournament</h2>
+    <div class="form-group">
+      <label>Tournament Title</label>
+      <input type="text" id="newTitle" maxlength="80" placeholder="e.g., Sunday Night Squad Scrims" />
+    </div>
+    <div class="form-group">
+      <label>Mode & Map</label>
+      <select id="newMode">
+        <option value="Squad • Bermuda">Squad • Bermuda (12 Teams)</option>
+        <option value="Duo • Purgatory">Duo • Purgatory (24 Teams)</option>
+        <option value="Solo • Bermuda">Solo • Bermuda (48 Players)</option>
+        <option value="Clash Squad • 4v4">Clash Squad • 4v4 (2 Teams)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Total Slots</label>
+      <input type="number" id="newSlots" value="12" min="2" max="48" />
+    </div>
+    <div class="form-group">
+      <label>Entry Fee (INR ₹ — put 0 for Free)</label>
+      <input type="number" id="newFee" value="50" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Total Prize Pool (INR ₹)</label>
+      <input type="number" id="newPrize" value="500" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Match Date & Time</label>
+      <input type="datetime-local" id="newTime" />
+    </div>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button onclick="createTournament()">Create Match</button>
+      <button class="secondary" onclick="closeModal('createModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RELEASE ROOM -->
+<div class="modal-backdrop" id="roomModal">
+  <div class="modal">
+    <h2>Release Custom Room Credentials</h2>
+    <p class="helper" style="margin-bottom:14px;">Sirf verified slots wale players yeh credentials dekh sakte hain.</p>
+    <div class="form-group">
+      <label>Custom Room ID</label>
+      <input type="text" id="editRoomId" placeholder="e.g., 4829104" />
+    </div>
+    <div class="form-group">
+      <label>Room Password</label>
+      <input type="text" id="editRoomPass" placeholder="e.g., 9921" />
+    </div>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button onclick="saveRoomDetails()">Save & Distribute</button>
+      <button class="secondary" onclick="closeModal('roomModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-init.js"></script>
+<script src="js/common.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
