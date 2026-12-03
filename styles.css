@@ -413,6 +413,39 @@ tr:nth-child(even) td {
   text-transform: uppercase;
 }
 
+.upi-box {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  background: var(--light);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.upi-qr {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .modal {
+    padding: 18px;
+  }
+
+  .upi-box {
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .upi-qr {
+    width: 96px;
+    height: 96px;
+  }
+}
+
 .hidden {
   display: none !important;
 }
