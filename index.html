@@ -81,6 +81,14 @@
       <input type="tel" id="regPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" />
     </div>
     <div class="form-group" id="paymentSection">
+      <div class="upi-box">
+        <img src="pic/qr.jpg" alt="UPI payment QR code" class="upi-qr" />
+        <div>
+          <strong>Scan QR & pay entry fee</strong>
+          <p class="helper">UPI ID: <code>brboize@ptyes</code></p>
+          <a id="upiPayLink" class="social-btn" href="#" style="display:inline-block; margin-top:8px;">Pay via UPI app</a>
+        </div>
+      </div>
       <label>UPI Payment Reference (12-Digit UTR)</label>
       <input type="text" id="regUtr" inputmode="numeric" maxlength="12" placeholder="12-digit UTR number" />
       <p class="helper" id="regFeeNote"></p>
